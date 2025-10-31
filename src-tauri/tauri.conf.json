@@ -1,0 +1,80 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "beforeBuildCommand": "yarn run build:renderer",
+    "beforeDevCommand": "yarn run dev:renderer",
+    "devPath": "http://localhost:9091",
+    "distDir": "../dist/electron"
+  },
+  "package": {
+    "productName": "MarkText",
+    "version": "0.17.1"
+  },
+  "tauri": {
+    "bundle": {
+      "active": true,
+      "identifier": "app.marktext",
+      "targets": "all",
+      "windows": {
+        "certificateThumbprint": null,
+        "timestampUrl": "http://timestamp.digicert.com"
+      },
+      "resources": [],
+      "icon": [
+        "../resources/icons/icon.icns",
+        "../resources/icons/icon.ico",
+        "../resources/icons/512x512.png"
+      ]
+    },
+    "allowlist": {
+      "all": false,
+      "clipboard": {
+        "all": true
+      },
+      "dialog": {
+        "all": true
+      },
+      "fs": {
+        "all": true
+      },
+      "globalShortcut": {
+        "all": true
+      },
+      "http": {
+        "all": true
+      },
+      "notification": {
+        "all": true
+      },
+      "path": {
+        "all": true
+      },
+      "process": {
+        "exit": true,
+        "relaunch": true
+      },
+      "shell": {
+        "open": true
+      },
+      "window": {
+        "all": true
+      }
+    },
+    "security": {
+      "csp": null
+    },
+    "windows": [
+      {
+        "title": "MarkText",
+        "label": "main",
+        "visible": true,
+        "resizable": true,
+        "fullscreen": false,
+        "width": 1280,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600
+      }
+    ]
+  }
+}

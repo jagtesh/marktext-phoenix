@@ -41,6 +41,8 @@ import { addElementStyle } from '@/util/theme'
 import './assets/styles/index.css'
 import './assets/styles/printService.css'
 
+const isTauri = process.env.MARKTEXT_RUNTIME === 'tauri' || (typeof window !== 'undefined' && !!window.__TAURI__)
+
 // -----------------------------------------------
 
 // Decode source map in production - must be registered first
@@ -50,59 +52,63 @@ sourceMapSupport.install({
   hookRequire: false
 })
 
-global.marktext = {}
-bootstrapRenderer()
+(async () => {
+  global.marktext = global.marktext || {}
+  await bootstrapRenderer()
 
-addElementStyle()
+  addElementStyle()
 
-// -----------------------------------------------
-// Be careful when changing code before this line!
+  // -----------------------------------------------
+  // Be careful when changing code before this line!
 
-// Configure Vue
-locale.use(lang)
+  // Configure Vue
+  locale.use(lang)
 
-Vue.use(Dialog)
-Vue.use(Form)
-Vue.use(FormItem)
-Vue.use(InputNumber)
-Vue.use(Button)
-Vue.use(Tooltip)
-Vue.use(Upload)
-Vue.use(Slider)
-Vue.use(Checkbox)
-Vue.use(ColorPicker)
-Vue.use(Col)
-Vue.use(Row)
-Vue.use(Tree)
-Vue.use(Autocomplete)
-Vue.use(Switch)
-Vue.use(Select)
-Vue.use(Option)
-Vue.use(Radio)
-Vue.use(RadioGroup)
-Vue.use(Table)
-Vue.use(TableColumn)
-Vue.use(Tabs)
-Vue.use(TabPane)
-Vue.use(Input)
+  Vue.use(Dialog)
+  Vue.use(Form)
+  Vue.use(FormItem)
+  Vue.use(InputNumber)
+  Vue.use(Button)
+  Vue.use(Tooltip)
+  Vue.use(Upload)
+  Vue.use(Slider)
+  Vue.use(Checkbox)
+  Vue.use(ColorPicker)
+  Vue.use(Col)
+  Vue.use(Row)
+  Vue.use(Tree)
+  Vue.use(Autocomplete)
+  Vue.use(Switch)
+  Vue.use(Select)
+  Vue.use(Option)
+  Vue.use(Radio)
+  Vue.use(RadioGroup)
+  Vue.use(Table)
+  Vue.use(TableColumn)
+  Vue.use(Tabs)
+  Vue.use(TabPane)
+  Vue.use(Input)
 
-Vue.use(VueRouter)
+  Vue.use(VueRouter)
 
-Vue.use(VueElectron)
-Vue.http = Vue.prototype.$http = axios
-Vue.config.productionTip = false
+  if (!isTauri) {
+    Vue.use(VueElectron)
+  }
+  Vue.http = Vue.prototype.$http = axios
+  Vue.config.productionTip = false
 
-services.forEach(s => {
-  Vue.prototype['$' + s.name] = s[s.name]
-})
+  services.forEach(s => {
+    Vue.prototype['$' + s.name] = s[s.name]
+  })
 
-const router = new VueRouter({
-  routes: routes(global.marktext.env.type)
-})
+  const router = new VueRouter({
+    routes: routes(global.marktext.env.type)
+  })
 
-/* eslint-disable no-new */
-new Vue({
-  store,
-  router,
-  template: '<router-view class="view"></router-view>'
-}).$mount('#app')
+  /* eslint-disable no-new */
+  new Vue({
+    store,
+    router,
+    template: '<router-view class="view"></router-view>'
+  }).$mount('#app')
+})()

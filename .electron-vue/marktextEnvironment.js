@@ -29,6 +29,7 @@ const getRendererEnvironmentDefinitions = function () {
   return {
     'process.versions.MARKTEXT_VERSION': env['global.MARKTEXT_VERSION'],
     'process.versions.MARKTEXT_VERSION_STRING': env['global.MARKTEXT_VERSION_STRING'],
+    'process.env.MARKTEXT_RUNTIME': JSON.stringify(process.env.MARKTEXT_RUNTIME || 'electron')
   }
 }
 

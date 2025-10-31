@@ -17,6 +17,7 @@ const { getRendererEnvironmentDefinitions } = require('./marktextEnvironment')
 const { dependencies } = require('../package.json')
 
 const isProduction = process.env.NODE_ENV === 'production'
+const isTauriRuntime = process.env.MARKTEXT_RUNTIME === 'tauri'
 /**
  * List of node_modules to include in webpack bundle
  * Required for specific packages like Vue UI libraries
@@ -24,6 +25,9 @@ const isProduction = process.env.NODE_ENV === 'production'
  * https://simulatedgreg.gitbooks.io/electron-vue/content/en/webpack-configurations.html#white-listing-externals
  */
 const whiteListedModules = ['vue']
+if (isTauriRuntime) {
+  whiteListedModules.push('electron-log')
+}
 
 /** @type {import('webpack').Configuration} */
 const rendererConfig = {
@@ -280,6 +284,25 @@ if (isProduction) {
       ]
     })
   )
+}
+
+if (isTauriRuntime) {
+  rendererConfig.target = 'web'
+  rendererConfig.externals = (rendererConfig.externals || []).filter(moduleName => ![
+    'electron',
+    '@electron/remote',
+    'electron-log'
+  ].includes(moduleName))
+
+  rendererConfig.resolve.alias = Object.assign({}, rendererConfig.resolve.alias, {
+    electron: path.join(__dirname, '../src/renderer/tauri/electron'),
+    '@electron/remote': path.join(__dirname, '../src/renderer/tauri/electron-remote'),
+    'electron-log': path.join(__dirname, '../src/renderer/tauri/logger')
+  })
+
+  rendererConfig.resolve.fallback = Object.assign({}, rendererConfig.resolve.fallback || {}, {
+    path: require.resolve('path-browserify')
+  })
 }
 
 module.exports = rendererConfig
